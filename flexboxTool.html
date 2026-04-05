@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flexbox Playground</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: monospace;
+      background: #f4f4f4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 2rem;
+    }
+
+    h1 {
+      font-size: 1rem;
+      font-weight: normal;
+      color: #888;
+      margin-bottom: 1.5rem;
+      letter-spacing: 0.05em;
+    }
+
+    .preview {
+      width: 100%;
+      max-width: 700px;
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 16px;
+      min-height: 160px;
+      margin-bottom: 1rem;
+    }
+
+    .flex-container {
+      display: flex;
+      min-height: 120px;
+      border: 2px dashed #ccc;
+      border-radius: 6px;
+      padding: 8px;
+      gap: 8px;
+      transition: all 0.25s ease;
+    }
+
+    .flex-item {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 48px;
+      min-height: 48px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: bold;
+      transition: all 0.25s ease;
+    }
+
+    .i1 { background: #eeedfb; color: #3c3489; border: 1px solid #afa9ec; }
+    .i2 { background: #e0f5ed; color: #085041; border: 1px solid #5dcaa5; }
+    .i3 { background: #faeae4; color: #712b13; border: 1px solid #f0997b; }
+    .i4 { background: #fdf0db; color: #633806; border: 1px solid #ef9f27; }
+
+    .i-tall { min-height: 96px !important; }
+    .i-wide { min-width: 130px !important; }
+
+    .code {
+      width: 100%;
+      max-width: 700px;
+      background: #1a1a1a;
+      color: #e0e0e0;
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      font-size: 13px;
+      line-height: 2;
+      margin-bottom: 1.25rem;
+    }
+
+    .c-prop { color: #7ab8f5; }
+    .c-val  { color: #f5c87a; }
+    .c-sel  { color: #98d98e; }
+
+    .controls {
+      width: 100%;
+      max-width: 700px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 520px) { .controls { grid-template-columns: 1fr; } }
+
+    .group label {
+      display: block;
+      font-size: 11px;
+      color: #999;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 5px; }
+
+    button {
+      font-family: monospace;
+      font-size: 11.5px;
+      padding: 4px 10px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      background: #fff;
+      color: #555;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+
+    button:hover { background: #f0f0f0; color: #222; }
+    button.on { background: #1a1a1a; border-color: #1a1a1a; color: #fff; }
+
+    .modifiers {
+      width: 100%;
+      max-width: 700px;
+      border-top: 1px solid #ddd;
+      padding-top: 1rem;
+    }
+
+    .modifiers label {
+      font-size: 11px;
+      color: #999;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      display: block;
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="preview">
+    <div class="flex-container" id="container">
+      <div class="flex-item i1" id="i1">1</div>
+      <div class="flex-item i2" id="i2">2</div>
+      <div class="flex-item i3" id="i3">3</div>
+      <div class="flex-item i4" id="i4">4</div>
+    </div>
+  </div>
+
+  <div class="code">
+    <span class="c-sel">.container</span> {<br>
+    &nbsp;&nbsp;<span class="c-prop">display</span>: <span class="c-val">flex</span>;<br>
+    &nbsp;&nbsp;<span class="c-prop">flex-direction</span>: <span class="c-val" id="lc-dir">row</span>;<br>
+    &nbsp;&nbsp;<span class="c-prop">justify-content</span>: <span class="c-val" id="lc-just">flex-start</span>;<br>
+    &nbsp;&nbsp;<span class="c-prop">align-items</span>: <span class="c-val" id="lc-align">stretch</span>;<br>
+    &nbsp;&nbsp;<span class="c-prop">flex-wrap</span>: <span class="c-val" id="lc-wrap">nowrap</span>;<br>
+    }
+  </div>
+
+  <div class="controls">
+    <div class="group">
+      <label>flex-direction</label>
+      <div class="btn-row" id="g-dir">
+        <button class="on" onclick="set('dir','row',this,'g-dir')">row</button>
+        <button onclick="set('dir','column',this,'g-dir')">column</button>
+        <button onclick="set('dir','row-reverse',this,'g-dir')">row-reverse</button>
+        <button onclick="set('dir','column-reverse',this,'g-dir')">column-reverse</button>
+      </div>
+    </div>
+    <div class="group">
+      <label>justify-content</label>
+      <div class="btn-row" id="g-just">
+        <button class="on" onclick="set('just','flex-start',this,'g-just')">flex-start</button>
+        <button onclick="set('just','flex-end',this,'g-just')">flex-end</button>
+        <button onclick="set('just','center',this,'g-just')">center</button>
+        <button onclick="set('just','space-between',this,'g-just')">space-between</button>
+        <button onclick="set('just','space-around',this,'g-just')">space-around</button>
+        <button onclick="set('just','space-evenly',this,'g-just')">space-evenly</button>
+      </div>
+    </div>
+    <div class="group">
+      <label>align-items</label>
+      <div class="btn-row" id="g-align">
+        <button class="on" onclick="set('align','stretch',this,'g-align')">stretch</button>
+        <button onclick="set('align','flex-start',this,'g-align')">flex-start</button>
+        <button onclick="set('align','flex-end',this,'g-align')">flex-end</button>
+        <button onclick="set('align','center',this,'g-align')">center</button>
+      </div>
+    </div>
+    <div class="group">
+      <label>flex-wrap</label>
+      <div class="btn-row" id="g-wrap">
+        <button class="on" onclick="set('wrap','nowrap',this,'g-wrap')">nowrap</button>
+        <button onclick="set('wrap','wrap',this,'g-wrap')">wrap</button>
+        <button onclick="set('wrap','wrap-reverse',this,'g-wrap')">wrap-reverse</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modifiers">
+    <label>item size modifiers</label>
+    <div class="btn-row">
+      <button id="btn-tall" onclick="toggle('tall')">make item 2 tall</button>
+      <button id="btn-wide" onclick="toggle('wide')">make item 3 wide</button>
+    </div>
+  </div>
+
+  <script>
+    var s = { dir:'row', just:'flex-start', align:'stretch', wrap:'nowrap', tall:false, wide:false };
+
+    function set(key, val, btn, groupId) {
+      s[key] = val;
+      document.querySelectorAll('#'+groupId+' button').forEach(function(b){ b.classList.remove('on'); });
+      btn.classList.add('on');
+      apply();
+      updateCode();
+    }
+
+    function toggle(which) {
+      s[which] = !s[which];
+      if (which === 'tall') {
+        document.getElementById('btn-tall').classList.toggle('on', s.tall);
+        document.getElementById('i2').classList.toggle('i-tall', s.tall);
+      } else {
+        document.getElementById('btn-wide').classList.toggle('on', s.wide);
+        document.getElementById('i3').classList.toggle('i-wide', s.wide);
+      }
+    }
+
+    function apply() {
+      var c = document.getElementById('container');
+      c.style.flexDirection = s.dir;
+      c.style.justifyContent = s.just;
+      c.style.alignItems = s.align;
+      c.style.flexWrap = s.wrap;
+      var col = s.dir === 'column' || s.dir === 'column-reverse';
+      c.style.minHeight = col ? '240px' : '120px';
+    }
+
+    function updateCode() {
+      document.getElementById('lc-dir').textContent = s.dir;
+      document.getElementById('lc-just').textContent = s.just;
+      document.getElementById('lc-align').textContent = s.align;
+      document.getElementById('lc-wrap').textContent = s.wrap;
+    }
+  </script>
+
+</body>
+</html>
